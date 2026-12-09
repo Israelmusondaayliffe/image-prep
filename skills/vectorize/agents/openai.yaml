@@ -1,0 +1,6 @@
+interface:
+  display_name: "Vectorize"
+  short_description: "Trace flat art into an SVG"
+  default_prompt: "Use $vectorize to turn this logo into an SVG."
+policy:
+  allow_implicit_invocation: true

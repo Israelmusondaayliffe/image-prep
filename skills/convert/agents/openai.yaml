@@ -1,0 +1,6 @@
+interface:
+  display_name: "Convert"
+  short_description: "Change an image's file format"
+  default_prompt: "Use $convert to turn this into a JPEG."
+policy:
+  allow_implicit_invocation: true

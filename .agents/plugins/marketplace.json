@@ -1,0 +1,12 @@
+{
+  "name": "image-prep",
+  "interface": { "displayName": "Image Prep" },
+  "plugins": [
+    {
+      "name": "image-prep",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

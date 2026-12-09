@@ -1,0 +1,22 @@
+[
+  {"request": "Can you make this Midjourney image 4K?", "expect": "enhance"},
+  {"request": "Upscale this to 2K, it looks a bit blurry", "expect": "enhance"},
+  {"request": "I want this as a desktop wallpaper for my 1440p monitor", "expect": "enhance"},
+  {"request": "This ChatGPT image is too small to post, can you make it bigger and sharper?", "expect": "enhance"},
+  {"request": "Clean up the JPEG artifacts on this screenshot and double its size", "expect": "enhance"},
+  {"request": "Make this ready to print as an 18x24 inch poster", "expect": "print-ready"},
+  {"request": "I'm selling this on Printful as a t-shirt, what file do I need?", "expect": "print-ready"},
+  {"request": "Set this to 300 DPI at A3 size", "expect": "print-ready"},
+  {"request": "Prepare this for a mug on Printify", "expect": "print-ready"},
+  {"request": "I need a CMYK version for my print shop, 8x10 inches", "expect": "print-ready"},
+  {"request": "Make this 4K so I can print it on a canvas at 24x36", "expect": "print-ready"},
+  {"request": "Turn this logo into an SVG", "expect": "vectorize"},
+  {"request": "Can you vectorize this icon so it scales to any size?", "expect": "vectorize"},
+  {"request": "Trace this hand lettering into vector paths", "expect": "vectorize"},
+  {"request": "I need this sticker design as a vector file for my cutting machine", "expect": "vectorize"},
+  {"request": "Convert this HEIC from my iPhone to a JPG", "expect": "convert"},
+  {"request": "Save this PNG as WebP for my website", "expect": "convert"},
+  {"request": "I need a PDF of this image", "expect": "convert"},
+  {"request": "Change this to AVIF please", "expect": "convert"},
+  {"request": "This is a TIFF, can you give me a PNG version with the same size?", "expect": "convert"}
+]

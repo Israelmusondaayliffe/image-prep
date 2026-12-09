@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance"
+  short_description: "Enlarge and clean an image to 2K, 4K or a screen size"
+  default_prompt: "Use $enhance to make this image 4K."
+policy:
+  allow_implicit_invocation: true

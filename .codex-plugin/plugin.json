@@ -1,0 +1,20 @@
+{
+  "name": "image-prep",
+  "version": "1.0.0",
+  "description": "Prepare images with plain code: enhance to 2K/4K, make print-ready files at exact size and DPI, vectorize flat art to SVG, and convert formats. Audits every image first, keeps the original, and checks every result.",
+  "author": { "name": "Israel Ayliffe" },
+  "homepage": "https://github.com/Israelmusondaayliffe/image-prep",
+  "repository": "https://github.com/Israelmusondaayliffe/image-prep",
+  "license": "MIT",
+  "keywords": ["image", "upscale", "print", "print-on-demand", "svg", "convert"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Image Prep",
+    "shortDescription": "Enhance, print-ready, vectorize and convert images with plain code",
+    "longDescription": "Prepare images with plain code: enhance to 2K/4K, make print-ready files at exact size and DPI, vectorize flat art to SVG, and convert formats. Audits every image first, keeps the original, and checks every result. In Codex it can also offer a GPT Image 2 redraw after the code result, keeping both versions.",
+    "developerName": "Israel Ayliffe",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["Make this image 4K", "Make this print-ready for an 18x24 poster", "Turn this logo into an SVG"]
+  }
+}

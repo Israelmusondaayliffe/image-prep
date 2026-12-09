@@ -1,0 +1,6 @@
+interface:
+  display_name: "Print-ready"
+  short_description: "Make a print file at an exact size and DPI"
+  default_prompt: "Use $print-ready to make this an 18x24 inch poster at 300 DPI."
+policy:
+  allow_implicit_invocation: true

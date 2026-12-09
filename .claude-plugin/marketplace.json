@@ -1,0 +1,14 @@
+{
+  "name": "image-prep",
+  "description": "image-prep: prepare images with plain code in Claude Code and Codex.",
+  "owner": {
+    "name": "Israel Ayliffe"
+  },
+  "plugins": [
+    {
+      "name": "image-prep",
+      "source": "./",
+      "description": "Prepare images with plain code: enhance, print-ready, vectorize and convert."
+    }
+  ]
+}
