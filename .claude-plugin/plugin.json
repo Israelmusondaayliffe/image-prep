@@ -1,6 +1,6 @@
 {
   "name": "image-prep",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Prepare images with plain code: enhance to 2K/4K, make print-ready files at exact size and DPI, vectorize flat art to SVG, and convert formats. Audits every image first, keeps the original, and checks every result.",
   "author": { "name": "Israel Ayliffe" },
   "homepage": "https://github.com/Israelmusondaayliffe/image-prep",

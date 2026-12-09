@@ -27,7 +27,11 @@ LOCK (do not change in any way):
 CHANGE:
 - [clean up the JPEG blocking / reduce the noise / sharpen fine detail in hair and fabric]
 
-Do not add text, logos, watermarks or new elements.
+VERIFY before returning the image:
+- every locked element is unchanged; the person is not reinterpreted as someone else
+- the text reads exactly "[EXACT TEXT]"
+- no objects, text, logos or watermarks were added
+Make no other improvements. If the change conflicts with something locked, say so instead of editing.
 ```
 
 **Fix one flaw** (one pass each, feed the result into the next pass and repeat the LOCK list):
@@ -36,6 +40,8 @@ Do not add text, logos, watermarks or new elements.
 Remove [the halo around the hair / the smear on the left sleeve]. Change only that.
 Keep the face, identity, the text "[EXACT TEXT]", colours and composition unchanged. Do not change anything else.
 ```
+
+If a pass damages something locked, drop that result. Attach the last good version and run the pass again from it; never build on the rejected one. If it fails twice the same way, stop and keep the plain-code version for that detail.
 
 **Extend to a new shape** (Print-ready, when the member picked AI extend):
 
@@ -60,7 +66,7 @@ OpenAI documents no dedicated outpainting method for GPT Image 2 (only "transfor
 3. Copy it into the `image-prep/` folder as `NAME_ai_LABEL.png`. Finish the size with `image_prep.py enhance` if needed, then `image_prep.py convert --to png` on it to drop any metadata.
 4. For extend only: `image_prep.py composite ORIGINAL AI_RESULT` puts the original pixels back in the middle, so only the new edges come from the AI.
 5. Run `verify.py` on the AI version too.
-6. `image_prep.py compare CODE_VERSION AI_VERSION --focus FACE_X,FACE_Y --focus TEXT_X,TEXT_Y --labels "plain code" "AI redraw"` and show both sheets. Point out any face or text change you can see. The member picks; keep both files.
+6. `image_prep.py compare CODE_VERSION AI_VERSION --focus FACE_X,FACE_Y --focus TEXT_X,TEXT_Y --labels "plain code" "AI redraw"` and show both sheets. Check two things separately: the asked-for change happened, and nothing else moved. Read every piece of text letter by letter against the audit, and look at faces, hands and edges for changes or added objects. Tell the member what you see. The member picks; keep both files.
 
 ## Model status
 
@@ -73,4 +79,4 @@ OpenAI lists `gpt-image-2` as deprecated in the API (notice 2026-11-10, shutdown
 - Image edit API reference: https://developers.openai.com/api/reference/resources/images/methods/edit/
 - Image generation guide: https://developers.openai.com/api/docs/guides/image-generation
 - Deprecations: https://developers.openai.com/api/docs/deprecations
-- The LOCK / CHANGE / VERIFY layout follows the editing pattern in the author's own GPT Image 2 production notes.
+- The LOCK / CHANGE / VERIFY layout, the start-again-from-the-last-good-version step and the two-part check follow the author's own GPT Image 2 production and workshop notes.
