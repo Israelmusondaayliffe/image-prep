@@ -1,13 +1,13 @@
 ---
 name: print-ready
-description: Prepare an image as a print file at an exact physical size and DPI, for a poster, canvas, t-shirt, mug, sticker or a print-on-demand shop such as Printful, Printify, Redbubble or Gelato. Use when someone mentions printing, inches or centimetres, DPI, a print shop's file requirements, or a product to print on. Audits the image first, asks how to fit a different shape (crop, pad or AI extend), sets the DPI, and warns when the print will look soft.
+description: Print file at an exact physical size and DPI, for a poster, canvas, t-shirt, mug, sticker or a print-on-demand shop such as Printful, Printify, Redbubble or Gelato. Use when someone mentions printing, inches or centimetres, DPI, a print shop's file rules, or a product to print on. Asks how to fit a different shape (crop, pad or AI extend) and warns when the print will look soft.
 ---
 
 # Print-ready
 
-Turns an image into a print file: exact pixels for the print size and DPI, the right shape, sRGB colour (CMYK only on request), DPI written into the file. Plain code. It may enlarge past 4x for print, but only after the member sees the softness warning and the 100% crop.
+Print-ready may enlarge past 4x, but only after the member sees the softness warning and the 100% crop.
 
-`PLUGIN` is the folder two levels above this file. Follow `PLUGIN/references/run-steps.md` for setup, the audit, the okay, the check and the report. It is required reading before the first run.
+`PLUGIN` is the folder two levels above this file. Read `PLUGIN/references/run-steps.md` before the first run: it covers setup, the audit, the okay and the report.
 
 ## Choices to settle in the plan
 
@@ -27,9 +27,7 @@ PY "PLUGIN/scripts/image_prep.py" print "IMAGE" --width-in 18 --height-in 24 --d
 PY "PLUGIN/scripts/image_prep.py" print "IMAGE" --width-px 4500 --height-px 5400 --dpi 300 --fit pad --pad-color transparent
 ```
 
-Also `--width-cm/--height-cm`, `--format png|jpeg|tiff|pdf`, `--label NAME`.
-
-Check: `PY "PLUGIN/scripts/verify.py" OUTPUT --original IMAGE --original-sha256 SHA --expect-width W --expect-height H --expect-dpi D --expect-format F`, plus `--max-mb` with the shop's limit and `--expect-mode CMYK` for CMYK.
+Also `--width-cm/--height-cm`, `--format png|jpeg|tiff|pdf`, `--label NAME`, and `--max-mb N` with the shop's file size limit so the check holds the file to it.
 
 ## AI extend (Codex only)
 

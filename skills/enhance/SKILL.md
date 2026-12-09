@@ -1,13 +1,13 @@
 ---
 name: enhance
-description: Make an image bigger and cleaner for screens and sharing, using plain code. Use when someone wants to upscale, enlarge, sharpen, clean up or "make HD / 2K / 4K / wallpaper size" an image, for example a ChatGPT or Midjourney image, a photo or a screenshot, and print size, print DPI or a file format change is not the goal. Audits the image in detail first, shows a plan, keeps the original, stops at 4x, and can offer an AI redraw in Codex afterwards.
+description: Upscale, enlarge, sharpen or clean up an image for screens and sharing, up to 4x, with plain code. Use when someone wants an image bigger or crisper, or "HD / 2K / 4K / wallpaper size", for example a ChatGPT or Midjourney image, a photo or a screenshot, and the goal is not a print size, print DPI or a format change. Offers an AI redraw in Codex afterwards.
 ---
 
 # Enhance
 
-Enlarges an image up to 4x (to a long side such as 2K or 4K, or to fit a screen size), cleans JPEG blocks or noise when the audit finds them, and sharpens edges. Plain code: it makes the image cleaner and crisper but cannot invent detail that was never there. Say so in the plan.
+Plain code makes the image cleaner and crisper but cannot invent detail that was never there. Say so in the plan.
 
-`PLUGIN` is the folder two levels above this file. Follow `PLUGIN/references/run-steps.md` for setup, the audit, the okay, the check and the report. It is required reading before the first run.
+`PLUGIN` is the folder two levels above this file. Read `PLUGIN/references/run-steps.md` before the first run: it covers setup, the audit, the okay and the report.
 
 ## Choices to settle in the plan
 
@@ -25,8 +25,6 @@ PY "PLUGIN/scripts/image_prep.py" enhance "IMAGE" --screen 4k
 Options: `--clean auto|none|deblock|denoise|both`, `--kind auto|photo|flat` (flat art is not sharpened, to avoid halos), `--no-sharpen`, `--format png|jpeg|tiff|webp`, `--label NAME`.
 
 If the size needs more than 4x the script stops (exit 3). Offer 4x, a smaller size, or Print-ready when it is for print.
-
-Check: `PY "PLUGIN/scripts/verify.py" OUTPUT --original IMAGE --original-sha256 SHA --expect-long-side N` (or `--expect-width/--expect-height` for a screen size). `SHA` is the audit's `sha256`. Aim `--focus` at the face or text from the audit, or the finest edge when there is neither.
 
 ## AI redraw (after the code result)
 

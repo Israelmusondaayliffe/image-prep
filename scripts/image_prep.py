@@ -11,13 +11,18 @@
 
 Outputs always go to an "image-prep" folder next to the original. Originals are never
 changed. GPS and camera metadata are removed; the colour profile is kept.
-Exit codes: 0 done, 2 bad input, 3 the member must choose something first (message says what).
+Every command that writes an image re-opens it and checks it (verify.py) before it answers,
+and writes a 100% before/after crop. Its JSON has "check": {"pass": ..., "crop_100": ...}.
+Exit codes: 0 done and checked, 1 the check failed, 2 bad input,
+3 the member must choose something first (message says what).
 """
 import argparse
 import io
 import json
 import os
 import sys
+
+from verify import run_check
 
 try:
     from PIL import Image, ImageChops, ImageCms, ImageFilter, ImageOps, ImageStat
@@ -138,8 +143,21 @@ def save(im, path, fmt, dpi=None, quality=92, icc=None, extra=None):
         kw.pop("dpi", None)
     kw.update(extra or {})
     # No exif= argument: EXIF (GPS, camera, dates) is not written. Orientation was already applied.
-    im.save(path, fmt, **kw)
+    # Write beside the target, then rename, so a stopped run never leaves a half-written file.
+    part = path + ".part"
+    im.save(part, fmt, **kw)
+    os.replace(part, path)
     return path
+
+
+def finish(a, report, original, sha, reference=None, **expect):
+    """Check the saved file, print one JSON answer, exit 1 if the check failed."""
+    r = run_check(report["output"], original, sha, focus=getattr(a, "focus", None), reference=reference, **expect)
+    report["ok"] = r["pass"]
+    report["check"] = {k: r[k] for k in ("pass", "pixels", "dpi", "mode", "file_size_mb", "crop_100", "note")}
+    report["check"]["failed"] = [c for c in r["checks"] if not c["pass"]]
+    print(json.dumps(report, indent=2, default=str))
+    sys.exit(0 if r["pass"] else 1)
 
 
 def resize_lanczos(im, size):
@@ -169,6 +187,15 @@ def gray_small(im, side=1024):
 
 
 # ---------------------------------------------------------------- measures
+# Label cut-offs, and what the 18 test images measured (12 AI images, 4 photos, 2 flat art):
+# sharpness (variance of edges, image at most 2048 px): 58 to 1163; "soft" below 40 is a guess,
+#   since no test image was soft. "sharp" above 250.
+# noise (mean change from a 3 px median): flat art 0.02-0.05, photos and AI images 0.8-4.7;
+#   "noisy" above 4 (one AI portrait at 4.7), "light grain" above 2.
+# flat art: the 32 most common colours cover 85%+ of a thumbnail (flat art 0.997+), or 8 colours
+#   redraw it within 4 (the AI flat graphic 3.4); photos 0.01-0.19 and 5.8 or more.
+# compression: JPEG quality below 80 (estimated from its tables), or edges at the 8 px JPEG grid
+#   more than 1.35x the others (clean files 0.96-1.23; the quality-55 test JPEG 1.32, caught by quality).
 def measure(im, raw):
     g = gray_small(im)
     lap = g.filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1, offset=128))
@@ -278,8 +305,10 @@ def cmd_audit(a):
     over_p = os.path.join(folder, "whole.jpg")
     over.save(over_p, quality=90)
     tiles = []
-    n = a.grid
-    tw, th = -(-w // n), -(-h // n)
+    # Sections show detail near 100%. An image that whole.jpg already shows at full size needs none;
+    # bigger ones get enough sections per side for each to be about 1200 px, at most 4x4.
+    n = a.grid or (0 if max(w, h) <= 1600 else min(4, -(-max(w, h) // 1200)))
+    tw, th = (-(-w // n), -(-h // n)) if n else (0, 0)
     for r in range(n):
         for c in range(n):
             box = (c * tw, r * th, min(w, (c + 1) * tw), min(h, (r + 1) * th))
@@ -289,14 +318,13 @@ def cmd_audit(a):
             p = os.path.join(folder, f"section_r{r + 1}c{c + 1}.png")
             t.save(p)
             tiles.append({"file": p, "box": box, "scale": round(t.size[0] / (box[2] - box[0]), 2)})
-    rep["views"] = {"whole": over_p, "sections": tiles,
-                    "how_to_use": "Look at whole.jpg, then every section. Note faces, text, logos, fine edges, "
-                                  "and flaws (noise, banding, blocks, halos, AI artifacts) with their section."}
+    rep["views"] = {"whole": over_p, "whole_scale": round(over.size[0] / w, 2), "sections": tiles}
     print(json.dumps(rep, indent=2))
 
 
 def cmd_enhance(a):
     raw = open_image(a.image)
+    sha = sha256(a.image)
     im, _, profile = to_working(raw)
     w, h = im.size
     if a.screen:
@@ -340,10 +368,22 @@ def cmd_enhance(a):
         fail("This image has transparency and JPEG cannot keep it. Ask for PNG, or a background colour.", NEEDS_CHOICE)
     path = save(work, out_path(a.image, f"enhanced_{label}", "jpg" if fmt == "JPEG" else fmt.lower()), fmt,
                 dpi=a.dpi, quality=95)
-    print(json.dumps({"ok": True, "output": path, "size": list(size), "factor": round(scale, 3),
-                      "steps": steps, "colour_profile_in": profile, "kind": "flat art" if flat else "photo/painted",
-                      "note": "Code makes edges cleaner and crisper; it cannot invent detail that was never there."},
-                     indent=2))
+    exp = {"long_side": a.long_side} if a.long_side else {"width": size[0], "height": size[1]}
+    finish(a, {"output": path, "size": list(size), "factor": round(scale, 3), "steps": steps,
+               "colour_profile_in": profile, "kind": "flat art" if flat else "photo/painted",
+               "note": "Code makes edges cleaner and crisper; it cannot invent detail that was never there."},
+           a.image, sha, work, fmt=fmt, dpi=a.dpi, **exp)
+
+
+def point(s):
+    """argparse type for x,y fractions such as 0.5,0.3."""
+    try:
+        x, y = (float(v) for v in s.split(","))
+    except ValueError:
+        raise argparse.ArgumentTypeError("use x,y fractions such as 0.5,0.3")
+    if not (0 <= x <= 1 and 0 <= y <= 1):
+        raise argparse.ArgumentTypeError("x and y must be between 0 and 1")
+    return s
 
 
 def parse_colour(s):
@@ -379,6 +419,7 @@ def target_pixels(a):
 
 def cmd_print(a):
     raw = open_image(a.image)
+    sha = sha256(a.image)
     im, _, profile = to_working(raw)
     w, h = im.size
     tw, th = target_pixels(a)
@@ -443,10 +484,12 @@ def cmd_print(a):
     warn = []
     if scale > MAX_ENHANCE_FACTOR:
         warn.append(f"Enlarged x{scale:.2f}, past x4: expect softness up close. Show the 100% crop before calling it done.")
-    print(json.dumps({"ok": True, "output": path, "pixels": [tw, th], "dpi": a.dpi,
-                      "inches": [round(tw / a.dpi, 2), round(th / a.dpi, 2)], "factor": round(scale, 3),
-                      "steps": steps, "warnings": warn, "colour_profile_in": profile,
-                      "colour_out": "CMYK" if a.cmyk_profile else "sRGB"}, indent=2))
+    finish(a, {"output": path, "pixels": [tw, th], "dpi": a.dpi,
+               "inches": [round(tw / a.dpi, 2), round(th / a.dpi, 2)], "factor": round(scale, 3),
+               "steps": steps, "warnings": warn, "colour_profile_in": profile,
+               "colour_out": "CMYK" if a.cmyk_profile else "sRGB"},
+           a.image, sha, work, width=tw, height=th, dpi=a.dpi, fmt=fmt,
+           mode="CMYK" if a.cmyk_profile else None, max_mb=a.max_mb)
 
 
 def cmd_vectorize(a):
@@ -455,6 +498,7 @@ def cmd_vectorize(a):
     except ImportError:
         fail("vtracer is not installed. Run: setup_check.py --install vectorize (ask first).")
     raw = open_image(a.image)
+    sha = sha256(a.image)
     im, _, _ = to_working(raw)
     m = measure(im, raw)
     if m["looks_like"] == "photo or painted image" and not a.force:
@@ -503,11 +547,12 @@ def cmd_vectorize(a):
     svg = re.sub(r'<svg([^>]*?)width="[^"]*" height="[^"]*"',
                  lambda mo: f'<svg{mo.group(1)}width="{w0}" height="{h0}" viewBox="0 0 {ww} {hh}"', svg, count=1)
     path = out_path(a.image, "vector", "svg")
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path + ".part", "w", encoding="utf-8") as f:
         f.write(svg)
+    os.replace(path + ".part", path)
     steps.append("traced shapes with VTracer (spline mode)")
-    print(json.dumps({"ok": True, "output": path, "paths": svg.count("<path"), "colours": colours,
-                      "size_kb": round(os.path.getsize(path) / 1024, 1), "steps": steps}, indent=2))
+    finish(a, {"output": path, "paths": svg.count("<path"), "colours": colours,
+               "size_kb": round(os.path.getsize(path) / 1024, 1), "steps": steps}, a.image, sha, fmt="SVG")
 
 
 FORMATS = {"png": ("PNG", "png", True), "jpeg": ("JPEG", "jpg", False), "jpg": ("JPEG", "jpg", False),
@@ -524,6 +569,7 @@ def cmd_convert(a):
         if not features.check("avif"):
             fail("This Pillow has no AVIF support. Run: setup_check.py --install core to get a current Pillow.")
     raw = open_image(a.image)
+    sha = sha256(a.image)
     notes = []
     if getattr(raw, "is_animated", False):
         notes.append("Animated file: only the first frame was converted.")
@@ -545,14 +591,17 @@ def cmd_convert(a):
         dpi = 72  # these formats always store a resolution; 72 is the neutral screen value
     q = a.quality or {"JPEG": 92, "WEBP": 90, "AVIF": 80, "HEIF": 85}.get(fmt, 92)
     path = save(im, out_path(a.image, f"converted", ext), fmt, dpi=dpi, quality=q)
-    print(json.dumps({"ok": True, "output": path, "format": fmt, "pixels": list(im.size), "quality": q,
-                      "colour_profile_in": profile, "notes": notes,
-                      "size_kb": round(os.path.getsize(path) / 1024, 1)}, indent=2))
+    finish(a, {"output": path, "format": fmt, "pixels": list(im.size), "quality": q,
+               "colour_profile_in": profile, "notes": notes, "size_kb": round(os.path.getsize(path) / 1024, 1),
+               "original_kb": round(os.path.getsize(a.image) / 1024, 1)},
+           a.image, sha, im, width=im.size[0], height=im.size[1], fmt=fmt,
+           dpi=a.dpi if fmt in ("PNG", "JPEG", "TIFF") else None)
 
 
 def cmd_composite(a):
     """Lay the untouched original back over an AI-extended canvas so the original area stays pixel-identical."""
     orig, _, _ = to_working(open_image(a.original))
+    sha = sha256(a.original)
     ai, _, _ = to_working(open_image(a.ai_result))
     tw, th = ai.size
     scale = min(tw / orig.size[0], th / orig.size[1])
@@ -568,8 +617,9 @@ def cmd_composite(a):
     out = ai.convert("RGB")
     out.paste(body.convert("RGB"), box[:2], mask)
     path = save(out, out_path(a.original, "extended", "png"), "PNG")
-    print(json.dumps({"ok": True, "output": path, "pixels": [tw, th], "original_area": box,
-                      "note": "Original pixels kept inside the original area; only the new edges come from AI."}))
+    finish(a, {"output": path, "pixels": [tw, th], "original_area": box,
+               "note": "Original pixels kept inside the original area; only the new edges come from AI."},
+           a.original, sha, out, width=tw, height=th, fmt="PNG")
 
 
 def cmd_compare(a):
@@ -608,7 +658,7 @@ def main():
 
     p = sub.add_parser("audit")
     p.add_argument("image")
-    p.add_argument("--grid", type=int, default=3, help="sections per side for zoomed views (default 3)")
+    p.add_argument("--grid", type=int, help="sections per side for zoomed views (default: sized to the image)")
 
     p = sub.add_parser("enhance")
     p.add_argument("image")
@@ -620,6 +670,7 @@ def main():
     p.add_argument("--format", choices=["png", "jpeg", "tiff", "webp"])
     p.add_argument("--dpi", type=int)
     p.add_argument("--label")
+    p.add_argument("--focus", type=point, help="x,y fractions: centre of the 100%% check crop (a face or text from the audit)")
 
     p = sub.add_parser("print")
     p.add_argument("image")
@@ -633,14 +684,17 @@ def main():
     p.add_argument("--pad-color", default="#ffffff")
     p.add_argument("--allow-over-4x", action="store_true")
     p.add_argument("--format", choices=["png", "jpeg", "tiff", "pdf"], default="png")
+    p.add_argument("--max-mb", type=float, help="the shop's file size limit")
     p.add_argument("--cmyk-profile", help="path to a CMYK .icc/.icm file (only when the member asks for CMYK)")
     p.add_argument("--label")
+    p.add_argument("--focus", type=point, help="x,y fractions: centre of the 100%% check crop (a face or text from the audit)")
 
     p = sub.add_parser("vectorize")
     p.add_argument("image")
     p.add_argument("--colors", type=int)
     p.add_argument("--speckle", type=int, default=4)
     p.add_argument("--force", action="store_true")
+    p.add_argument("--focus", type=point, help="x,y fractions: centre of the 100%% check crop (a face or text from the audit)")
 
     p = sub.add_parser("convert")
     p.add_argument("image")
@@ -648,16 +702,18 @@ def main():
     p.add_argument("--background")
     p.add_argument("--quality", type=int)
     p.add_argument("--dpi", type=int)
+    p.add_argument("--focus", type=point, help="x,y fractions: centre of the 100%% check crop (a face or text from the audit)")
 
     p = sub.add_parser("composite")
     p.add_argument("original")
     p.add_argument("ai_result")
     p.add_argument("--anchor", default="center")
     p.add_argument("--scale", type=float)
+    p.add_argument("--focus", type=point, help="x,y fractions: centre of the 100%% check crop (a face or text from the audit)")
 
     p = sub.add_parser("compare")
     p.add_argument("images", nargs="+")
-    p.add_argument("--focus", action="append", help="x,y fractions; repeat for face and text spots")
+    p.add_argument("--focus", type=point, action="append", help="x,y fractions; repeat for face and text spots")
     p.add_argument("--labels", nargs="+")
     p.add_argument("--crop", type=int, default=600)
 

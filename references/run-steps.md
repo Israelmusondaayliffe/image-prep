@@ -20,8 +20,8 @@ Run `python3 "PLUGIN/scripts/setup_check.py" --quick`. On Windows try `py -3`, t
 
 ## 2. Audit the image, every time
 
-1. `PY "PLUGIN/scripts/image_prep.py" audit "IMAGE"` gives the measurements (size, DPI, colour mode and profile, sharpness, noise, compression damage, transparency, GPS/camera data, flat art or photo) and a `sha256` of the original. Keep that `sha256`: it is the `SHA` in the check step.
-2. Look at the image yourself: open `whole.jpg`, then every `section_*.png` it lists. These are close to 100% views. Note, with the section they're in:
+1. `PY "PLUGIN/scripts/image_prep.py" audit "IMAGE"` gives the measurements: size, DPI, colour mode and profile, sharpness, noise, compression damage, transparency, GPS and camera data, and flat art or photo.
+2. Look at the image yourself: open `whole.jpg`, then every `section_*.png` it lists. Sections are close to 100% views; an image small enough for `whole.jpg` to show at full size has none. Note, with where they are:
    - faces (eyes, skin, teeth), hands
    - text, logos, numbers: copy the exact words
    - fine edges: hair, fur, thin lines, lettering
@@ -38,30 +38,29 @@ Run `python3 "PLUGIN/scripts/setup_check.py" --quick`. On Windows try `py -3`, t
 
    If the member's ask is missing a choice the skill needs (size, DPI, how to fit a new shape, background colour), ask it in the same message.
 
-## 3. Run
+## 3. Run and check
 
-Run the skill's command with the agreed settings. Exit code 3 means the script needs the member to choose something: pass its message on in plain words and wait. Exit code 2 means bad input: fix the command or tell the member.
+Run the skill's command with the agreed settings. Add `--focus x,y` (fractions of the width and height) to aim the 100% check crop at the face or text you noted, or at the finest edge when there is neither.
 
-## 4. Check, every time
+The command re-opens what it saved and checks it before it answers: size, DPI, format, colour profile, no GPS or camera data, the original unchanged, and the saved pixels the same as what was made. The exit code says what happened:
 
-```
-PY "PLUGIN/scripts/verify.py" "OUTPUT" --original "IMAGE" --original-sha256 SHA [the --expect-* flags for what was asked]
-```
+- **0**: done and checked. Show the member `check.crop_100` (before on the left, after on the right).
+- **1**: the check failed. `check.failed` lists what. Tell the member, and leave the job open.
+- **2**: bad input. Fix the command or tell the member.
+- **3**: the member must choose something. Pass the message on in plain words and wait.
 
-Use `--focus x,y` (fractions of the width and height) to aim the 100% crop at the face or text you noted in the audit, or at the finest edge when there is neither; without it the busiest spot is used. Show the member the `crop_100` image (before on the left, after on the right).
+For a file made another way, such as an AI redraw, check it by hand: `PY "PLUGIN/scripts/verify.py" "OUTPUT" --original "IMAGE"` with the `--expect-*` flags for what was asked.
 
-If any check fails, say which and do not call the job done.
-
-## 5. Report
+## 4. Report
 
 Lead with the result: file name and where it is, pixels and format (and DPI for print files), and what was done in one line. Then the 100% crop. Then anything the member should know (softness past x4, transparency filled, colours that will shift in CMYK).
 
 ## Batches
 
-One image at a time by default. If the member asks for a batch: run one sample through all the steps, get their okay on it, then apply the same settings to the rest, checking each. Report a short table (file, result, pass/fail) and list any that failed.
+One image at a time by default. If the member asks for a batch: run one sample through all the steps, get their okay on it, then apply the same settings to the rest. Report a short table (file, result, pass/fail) and list any that failed.
 
-## Never
+## Always
 
-- Never write over or move the original. Outputs go in `image-prep/` next to it.
-- Never keep GPS or camera data in outputs. The scripts drop it and keep the colour profile.
-- Never call a result done when the check failed or was skipped.
+- The original stays where it is, as it is. Outputs go in `image-prep/` next to it.
+- Outputs carry the colour profile and no GPS or camera data. The scripts do this.
+- A result is done only when its check passed.

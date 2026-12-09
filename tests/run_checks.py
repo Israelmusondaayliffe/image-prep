@@ -7,8 +7,9 @@
 
 Run it with the Python that setup_check.py reports ("Run scripts with").
 Each image is copied into a scratch folder first, so nothing lands in the repo.
-For every image: audit, then Enhance, Print-ready, Convert and Vectorize, each followed
-by verify.py. Vectorize on a photo counts as a pass only when it refuses (exit 3).
+For every image: audit, then Enhance, Print-ready, Convert and Vectorize. Each command
+checks its own output (verify.py); this runner also checks that the answer matches the ask.
+Vectorize on a photo counts as a pass only when it refuses (exit 3).
 Prints a table and exits 1 if anything failed.
 """
 import argparse
@@ -23,7 +24,6 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.dirname(HERE)
 PREP = os.path.join(PLUGIN, "scripts", "image_prep.py")
-VERIFY = os.path.join(PLUGIN, "scripts", "verify.py")
 
 
 def run(script, *args):
@@ -35,16 +35,19 @@ def run(script, *args):
     return p.returncode, data
 
 
-def check(results, name, skill, cmd_args, verify_args, src, sha):
+def check(results, name, skill, cmd_args, want):
+    """Run one command; pass when its own check passes and the result is what was asked."""
     code, out = run(PREP, *cmd_args)
-    if code != 0:
+    c = out.get("check")
+    if code not in (0, 1) or not c:
         results.append((name, skill, False, out.get("message") or out.get("raw", "")[:120]))
-        return None
-    vcode, v = run(VERIFY, out["output"], "--original", src, "--original-sha256", sha, *verify_args)
-    failed = [c["name"] for c in v.get("checks", []) if not c["pass"]]
-    detail = "%s %s" % (os.path.basename(out["output"]), "x".join(map(str, v.get("pixels") or [])))
-    results.append((name, skill, vcode == 0, detail if vcode == 0 else "failed: " + ", ".join(failed)))
-    return out
+        return
+    miss = [k for k, v in want.items() if c.get(k) != v]
+    crop = c.get("crop_100") and os.path.isfile(c["crop_100"])
+    ok = code == 0 and c["pass"] and not miss and (crop or out["output"].endswith(".pdf"))
+    failed = [f["check"] for f in c["failed"]] + ["%s is %s" % (k, c.get(k)) for k in miss]
+    detail = "%s %s" % (os.path.basename(out["output"]), "x".join(map(str, c.get("pixels") or [])))
+    results.append((name, skill, ok, detail if ok else "failed: " + ", ".join(failed) if failed else "no crop"))
 
 
 def has_module(name):
@@ -70,35 +73,34 @@ def main():
         if code != 0:
             results.append((name, "audit", False, au.get("message", "")))
             continue
-        sha, (w, h) = au["sha256"], au["pixels"]
+        w, h = au["pixels"]
         kind = au["looks_like"]
         alpha = au.get("transparency") == "used"
         results.append((name, "audit", True, kind))
 
         # Enhance: double the long side, capped at 4096.
         long_side = min(4096, 2 * max(w, h))
-        check(results, name, "enhance", ["enhance", src, "--long-side", long_side],
-              ["--expect-long-side", long_side], src, sha)
+        check(results, name, "enhance", ["enhance", src, "--long-side", long_side], {})
 
         # Print-ready: 8x10 in portrait (10x8 for landscape), crop to fit, highest DPI up to 300 within x4.
         win, hin = (8, 10) if h >= w else (10, 8)
         dpi = min(300, int(4 * min(w / win, h / hin)))
         check(results, name, "print-ready",
               ["print", src, "--width-in", win, "--height-in", hin, "--dpi", dpi, "--fit", "crop"],
-              ["--expect-width", round(win * dpi), "--expect-height", round(hin * dpi), "--expect-dpi", dpi], src, sha)
+              {"pixels": [round(win * dpi), round(hin * dpi)], "dpi": [dpi, dpi]})
 
-        # Convert: JPEG (with a white background when transparent), WebP, AVIF, and HEIC when installed.
-        targets = [("jpeg", "JPEG"), ("webp", "WEBP"), ("avif", "AVIF")] + ([("heic", "HEIF")] if heic else [])
-        for to, fmt in targets:
-            extra = ["--background", "#ffffff"] if alpha and to == "jpeg" else []
+        # Convert to every format (a white background where transparency can't be kept).
+        targets = ["png", "jpeg", "webp", "tiff", "pdf", "avif"] + (["heic"] if heic else [])
+        for to in targets:
+            extra = ["--background", "#ffffff"] if alpha and to in ("jpeg", "pdf") else []
             check(results, name, "convert " + to, ["convert", src, "--to", to] + extra,
-                  ["--expect-format", fmt], src, sha)
+                  {} if to == "pdf" else {"pixels": [w, h]})
 
         # Vectorize: flat art traces; a photo must be refused.
         if not vec:
             results.append((name, "vectorize", False, "vtracer/resvg-py not installed"))
         elif "flat" in kind:
-            check(results, name, "vectorize", ["vectorize", src], ["--expect-format", "SVG"], src, sha)
+            check(results, name, "vectorize", ["vectorize", src], {})
         else:
             code, out = run(PREP, "vectorize", src)
             results.append((name, "vectorize (refuses photo)", code == 3, (out.get("message") or "")[:80]))

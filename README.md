@@ -7,7 +7,7 @@ Every run goes the same way:
 1. **Audit.** Code measures the image (size, DPI, colour profile, sharpness, noise, JPEG damage, transparency, location data), and the agent looks at the whole image and at zoomed sections for faces, text, fine edges and flaws.
 2. **Plan.** You see a short audit and the plan, and nothing runs until you say okay.
 3. **Run.** The result goes in an `image-prep/` folder next to your original, with a descriptive name (`portrait_enhanced_4k.png`). Your original is never changed.
-4. **Check.** Code reads the result back and checks what was asked (pixel size, and DPI and format where you set them), that the colour profile is there, that location and camera data are gone and that your original is unchanged. It also makes a 100% before/after crop for you to look at. If anything misses, the agent tells you and does not call it done.
+4. **Check.** Every command reads its result back before it answers: what was asked (pixel size, and DPI and format where you set them), the colour profile, no location or camera data, your original unchanged, and the saved pixels the same as what was made (exactly, for PNG and TIFF). It also makes a 100% before/after crop for you to look at. If anything misses, the agent tells you and does not call it done.
 
 ## The four skills
 
@@ -83,10 +83,10 @@ If your Python already has these libraries, image-prep uses it and installs noth
 
 ## For developers
 
-- `scripts/image_prep.py`: `audit`, `enhance`, `print`, `vectorize`, `convert`, `composite`, `compare`. Exit code 0 done, 2 bad input, 3 needs a choice from you.
-- `scripts/verify.py`: the read-back check and 100% crop.
+- `scripts/image_prep.py`: `audit`, `enhance`, `print`, `vectorize`, `convert`, `composite`, `compare`. Exit code 0 done and checked, 1 check failed, 2 bad input, 3 needs a choice from you.
+- `scripts/verify.py`: the read-back check and 100% crop. The commands run it themselves; run it by hand for a file made another way. Its limits, and what the test images measured against them, are written beside each number.
 - `scripts/setup_check.py`: standard library only.
-- `tests/run_checks.py` runs every skill on the test images and verifies each result; `tests/requests.json` holds the routing test set.
+- `tests/run_checks.py` runs every skill on the test images, converts to every format, and fails if any check fails; GitHub runs it on every push. `tests/requests.json` holds the routing test set.
 
 ## Test image credits
 
