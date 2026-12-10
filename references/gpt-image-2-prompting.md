@@ -2,9 +2,9 @@
 
 Use this only after the plain-code result is done and shown, and only when the member says yes to an AI redraw. Checked against OpenAI's documentation on 2026-12-09; sources at the end.
 
-## Before you offer it
+## Before the first image-tool call
 
-Tell the member, in plain words, before they decide:
+Sending the member's image to OpenAI cannot be undone, and it spends their usage, so treat it as an irreversible action. Even when the member asked for the redraw or extend themselves, tell them this in plain words and get a yes in this conversation before you call the image tool:
 
 - It runs on Codex's built-in image tool, which uses GPT Image 2 and counts toward their Codex usage. OpenAI says image turns use the included limits "3-5x faster on average", and the tool isn't available on the Free plan.
 - It is a redraw, not a copy. Faces, text and small details can change. OpenAI's own advice is to check "text, layout, identity, and details that should survive an edit."

@@ -30,5 +30,5 @@ If the size needs more than 4x the script stops (exit 3). Offer 4x, a smaller si
 
 ## AI redraw (after the code result)
 
-- **In Codex:** your report of the code result must end with a one-time offer of an AI redraw, with the notes in `PLUGIN/references/gpt-image-2-prompting.md` (uses Codex usage, faces and text may change, the image goes to OpenAI). On yes, follow that file, keep both versions, show them side by side with face and text crops, and let the member pick.
+- **In Codex:** your report of the code result must end with a one-time offer of an AI redraw, with the notes in `PLUGIN/references/gpt-image-2-prompting.md` (uses Codex usage, faces and text may change, the image goes to OpenAI). Even when the member asks for the redraw themselves, give those notes and get a yes before the first image-tool call: the image leaving the computer cannot be undone. On yes, follow that file, keep both versions, show them side by side with face and text crops, and let the member pick.
 - **In Claude Code:** v1 has no AI redraw. Follow the one-time Codex note in run-steps.md.

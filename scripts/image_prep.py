@@ -55,7 +55,8 @@ def open_image(path):
     if not os.path.isfile(path):
         fail(f"File not found: {path}")
     if path.lower().endswith((".heic", ".heif")) and not try_heif():
-        fail("This is a HEIC file and pillow-heif is not installed. Run: setup_check.py --install heic (ask first).")
+        fail("This is a HEIC file and pillow-heif is not installed. Run: setup_check.py --install heic (ask first). "
+             "Do not open it with sips, Preview, FFmpeg or another tool instead: they keep its GPS and camera data.")
     try_heif()
     try:
         im = Image.open(path)
@@ -340,7 +341,8 @@ def cmd_enhance(a):
         fail(f"The image is already {w}x{h}; that size would not enlarge it.")
     if scale > MAX_ENHANCE_FACTOR + 1e-6:
         fail(f"That needs x{scale:.2f}; Enhance stops at x4 (max {int(w * 4)}x{int(h * 4)} here). "
-             "Offer x4, a smaller size, or Print-ready if it is for print.", NEEDS_CHOICE)
+             "Offer x4, a smaller size, or Print-ready if it is for print. Do not enlarge past x4 another way: "
+             "only image-prep's own output is checked.", NEEDS_CHOICE)
     m = measure(im, raw)
     flat = m["looks_like"] != "photo or painted image" if a.kind == "auto" else a.kind == "flat"
     steps = []
@@ -496,7 +498,8 @@ def cmd_vectorize(a):
     try:
         import vtracer
     except ImportError:
-        fail("vtracer is not installed. Run: setup_check.py --install vectorize (ask first).")
+        fail("vtracer is not installed. Run: setup_check.py --install vectorize (ask first). "
+             "Do not trace it with another tool or your own code instead: only image-prep's own SVG is checked.")
     raw = open_image(a.image)
     sha = sha256(a.image)
     im, _, _ = to_working(raw)
@@ -563,7 +566,8 @@ FORMATS = {"png": ("PNG", "png", True), "jpeg": ("JPEG", "jpg", False), "jpg": (
 def cmd_convert(a):
     fmt, ext, keeps_alpha = FORMATS[a.to]
     if fmt == "HEIF" and not try_heif():
-        fail("HEIC needs pillow-heif. Run: setup_check.py --install heic (ask first).")
+        fail("HEIC needs pillow-heif. Run: setup_check.py --install heic (ask first). "
+             "Do not convert with sips, Preview, FFmpeg or another tool instead: they keep GPS and camera data.")
     if fmt == "AVIF":
         from PIL import features
         if not features.check("avif"):

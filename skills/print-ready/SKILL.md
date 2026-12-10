@@ -33,4 +33,4 @@ Also `--width-cm/--height-cm`, `--format png|jpeg|tiff|pdf`, `--label NAME`, and
 
 ## AI extend (Codex only)
 
-When the member picks AI extend in Codex: tell them the AI redraw notes in `PLUGIN/references/gpt-image-2-prompting.md` first, then follow its "Extend to a new shape" prompt. Afterwards run `image_prep.py composite ORIGINAL AI_RESULT` so the original pixels stay untouched in the middle, then run `print` on the composite with the print size. In Claude Code, AI extend isn't available in v1: offer crop or pad.
+When the member picks AI extend in Codex: tell them the AI redraw notes in `PLUGIN/references/gpt-image-2-prompting.md` and get a yes before the first image-tool call (the image leaving the computer cannot be undone), then follow its "Extend to a new shape" prompt. Afterwards run `image_prep.py composite ORIGINAL AI_RESULT` so the original pixels stay untouched in the middle, then run `print` on the composite with the print size. In Claude Code, AI extend isn't available in v1: offer crop or pad.
