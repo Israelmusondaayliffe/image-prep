@@ -5,9 +5,11 @@ Prepare images with plain code, inside Claude Code or Codex. Tell the agent what
 Every run goes the same way:
 
 1. **Audit.** Code measures the image (size, DPI, colour profile, sharpness, noise, JPEG damage, transparency, location data), and the agent looks at the whole image and at zoomed sections for faces, text, fine edges and flaws.
-2. **Plan.** You see a short audit and the plan, and nothing runs until you say okay. In Codex that holds whenever the job needs a choice from you (a size past 4x, a print shape, a background colour, an install). A request that already settles every choice, such as "make this 2K", runs straight after the audit there, because Codex's own instructions tell it not to stop for routine approvals.
+2. **Plan.** You see a short audit and the plan, and nothing runs until you say okay.
 3. **Run.** The result goes in an `image-prep/` folder next to your original, with a descriptive name (`portrait_enhanced_4k.png`). Your original is never changed.
 4. **Check.** Every command reads its result back before it answers: what was asked (pixel size, and DPI and format where you set them), the colour profile, no location or camera data, your original unchanged, and the saved pixels the same as what was made (exactly, for PNG and TIFF). It also makes a 100% before/after crop for you to look at. If anything misses, the agent tells you and does not call it done.
+
+**In Codex these steps are not always followed.** Codex's own instructions tell it to keep going until a job is finished and not to stop for routine approvals. In tests on 2026-12-09 Codex picked the right skill every time, but a request that already settled every choice ("make this 2K") ran straight after the audit, and in 4 of 10 runs that hit a limit or a missing library it worked around it with its own code instead of asking: an 8x enlargement, its own SVG tracer, and `sips` or FFmpeg for HEIC. Results made that way skip image-prep's limits and checks, and `sips` keeps a photo's location data. Claude Code followed every step in the same tests.
 
 ## The four skills
 
@@ -26,7 +28,7 @@ Plain code enlarges with Lanczos resampling and sharpens edges. Results are clea
 
 ## Optional AI redraw (Codex only in v1)
 
-In Codex, you can ask for an AI redraw with GPT Image 2 (Codex's built-in image tool) after the code result, for example "also do an AI redraw". Codex seldom offers it on its own and starts as soon as you ask, so know this first:
+In Codex, you can ask for an AI redraw with GPT Image 2 (Codex's built-in image tool) after the code result, for example "also do an AI redraw". Codex seldom offers it on its own and starts as soon as you ask, so know this first (the same goes for AI extend in Print-ready):
 
 - it uses your Codex usage (image generation is not on the Free plan and uses limits faster than text),
 - faces and text may change, because the model redraws the image rather than enlarging it,
