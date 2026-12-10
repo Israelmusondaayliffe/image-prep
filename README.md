@@ -5,7 +5,7 @@ Prepare images with plain code, inside Claude Code or Codex. Tell the agent what
 Every run goes the same way:
 
 1. **Audit.** Code measures the image (size, DPI, colour profile, sharpness, noise, JPEG damage, transparency, location data), and the agent looks at the whole image and at zoomed sections for faces, text, fine edges and flaws.
-2. **Plan.** You see a short audit and the plan, and nothing runs until you say okay.
+2. **Plan.** You see a short audit and the plan, and nothing runs until you say okay. In Codex that holds whenever the job needs a choice from you (a size past 4x, a print shape, a background colour, an install). A request that already settles every choice, such as "make this 2K", runs straight after the audit there, because Codex's own instructions tell it not to stop for routine approvals.
 3. **Run.** The result goes in an `image-prep/` folder next to your original, with a descriptive name (`portrait_enhanced_4k.png`). Your original is never changed.
 4. **Check.** Every command reads its result back before it answers: what was asked (pixel size, and DPI and format where you set them), the colour profile, no location or camera data, your original unchanged, and the saved pixels the same as what was made (exactly, for PNG and TIFF). It also makes a 100% before/after crop for you to look at. If anything misses, the agent tells you and does not call it done.
 
@@ -26,7 +26,7 @@ Plain code enlarges with Lanczos resampling and sharpens edges. Results are clea
 
 ## Optional AI redraw (Codex only in v1)
 
-In Codex, after the code result, image-prep can offer an AI redraw with GPT Image 2 (Codex's built-in image tool). Before you say yes, it tells you that:
+In Codex, you can ask for an AI redraw with GPT Image 2 (Codex's built-in image tool) after the code result, for example "also do an AI redraw". Codex seldom offers it on its own and starts as soon as you ask, so know this first:
 
 - it uses your Codex usage (image generation is not on the Free plan and uses limits faster than text),
 - faces and text may change, because the model redraws the image rather than enlarging it,
