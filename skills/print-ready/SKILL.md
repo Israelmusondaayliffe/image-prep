@@ -9,7 +9,7 @@ Print-ready may enlarge past 4x, but only after the member sees the softness war
 
 `PLUGIN` is the folder two levels above this file. Read `PLUGIN/references/run-steps.md` before the first run: it covers setup, the audit, the okay and the report.
 
-**Wait for the okay.** Run the setup check and the audit, then show the audit and the plan and stop, even when the ask already gives every detail. Make no output file and install nothing until the member says okay. Do every step with image-prep's scripts. When a library is missing, ask to install it with `setup_check.py`. Never use other tools or your own code to get around a missing library or a limit a script sets.
+**Wait for the okay.** Run the setup check and the audit, then show the audit and the plan and stop, even when the ask already gives every detail. Make no output file and install nothing until the member says okay. The ask itself is not the okay: ending your turn with the audit and the plan is the correct next step here, not an early stop. Do every step with image-prep's scripts. When a library is missing, ask to install it with `setup_check.py`. Never use other tools or your own code to get around a missing library or a limit a script sets.
 
 ## Choices to settle in the plan
 
