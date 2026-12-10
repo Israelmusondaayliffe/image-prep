@@ -20,7 +20,7 @@ Print-ready may enlarge past 4x, but only after the member sees the softness war
   - **AI extend** (Codex only): the AI paints new edges; see below.
 - **Past 4x.** If the script stops because the print needs more than 4x, give its numbers: the honest maximum at 300 DPI, the option of 120-150 DPI that Printful and Printify accept for large items, a smaller print, or going ahead (`--allow-over-4x`) with softness. Show the 100% crop before calling it done.
 - **Format.** PNG by default; JPEG, TIFF or PDF on request or when the shop needs it. PNG keeps transparency; JPEG and PDF don't.
-- **CMYK.** Only when the member asks. It needs the printer's CMYK profile file (.icc or .icm); ask them for it (`--cmyk-profile PATH`, output TIFF, JPEG or PDF). Most print-on-demand shops want sRGB, so mention that.
+- **CMYK.** Only when the member asks. It needs the printer's CMYK profile file (.icc or .icm); ask them for it (`--cmyk-profile PATH`, output TIFF, JPEG or PDF). TIFF and JPEG carry the profile inside the file; PDF holds the converted CMYK values without it, so choose TIFF or JPEG when the shop wants the profile embedded. Most print-on-demand shops want sRGB, so mention that.
 
 ## Run
 
