@@ -34,7 +34,7 @@ In Codex, after the code result, image-prep can offer an AI redraw with GPT Imag
 
 The code version is always kept. You see both side by side, with close-up crops of faces and text, and you pick. The plugin ships its own GPT Image 2 prompting guide (`references/gpt-image-2-prompting.md`).
 
-**In Claude Code**, v1 is code only. Reaching Codex's image tool from Claude Code is planned for v1.1, once a real test proves it works.
+**In Claude Code**, v1 is code only. Reaching Codex's image tool from Claude Code is planned for a later version, once a real test proves it works.
 
 ## Install
 
@@ -69,7 +69,7 @@ image-prep checks your computer first and installs only what a job needs, after 
 | [vtracer](https://pypi.org/project/vtracer/) and [resvg-py](https://pypi.org/project/resvg-py/) | Vectorize only | about 6 MB |
 | [pillow-heif](https://pypi.org/project/pillow-heif/) | HEIC files only | about 26 MB |
 
-If your Python already has these libraries, image-prep uses it and installs nothing. Otherwise the libraries go into image-prep's own private Python environment (in the plugin's data folder, or `~/.image-prep`), so nothing else on your computer changes. The setup result is saved, checked quickly each session, and fully rechecked when you ask ("recheck image-prep setup").
+If your Python already has these libraries, image-prep uses it and installs nothing. Otherwise the libraries go into image-prep's own private Python environment in `~/.image-prep`, shared by Claude Code and Codex, so nothing else on your computer changes. The setup result is saved, checked quickly each session, and fully rechecked when you ask ("recheck image-prep setup").
 
 ## What lands next to your image
 
@@ -84,7 +84,7 @@ If your Python already has these libraries, image-prep uses it and installs noth
 ## For developers
 
 - `scripts/image_prep.py`: `audit`, `enhance`, `print`, `vectorize`, `convert`, `composite`, `compare`. Exit code 0 done and checked, 1 check failed, 2 bad input, 3 needs a choice from you.
-- `scripts/verify.py`: the read-back check and 100% crop. The commands run it themselves; run it by hand for a file made another way. Its limits, and what the test images measured against them, are written beside each number.
+- `scripts/verify.py`: the read-back check and 100% crop. The commands run it themselves; run it by hand for a file made another way. Its limits, and what the author's 18 test images measured against them, are written beside each number (6 of those images are in `tests/images`).
 - `scripts/setup_check.py`: standard library only.
 - `tests/run_checks.py` runs every skill on the test images, converts to every format, and fails if any check fails; GitHub runs it on every push. `tests/requests.json` holds the routing test set.
 

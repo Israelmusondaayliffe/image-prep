@@ -27,15 +27,14 @@ MIN_PY = (3, 9)
 GROUPS = {
     # pip name -> import name. Every package here is named in the README.
     "core": {"pillow>=10.1": "PIL"},
-    "vectorize": {"vtracer>=1.0": "vtracer", "resvg-py>=0.5": "resvg_py"},
+    "vectorize": {"vtracer>=1.0": "vtracer", "resvg-py>=0.3": "resvg_py"},
     "heic": {"pillow-heif>=0.18": "pillow_heif"},
 }
 
 
 def data_dir():
-    for key in ("CLAUDE_PLUGIN_DATA", "PLUGIN_DATA"):
-        if os.environ.get(key):
-            return os.environ[key]
+    # Not CLAUDE_PLUGIN_DATA: image-prep has no hooks, so in a shell that variable belongs to
+    # another plugin (the Codex plugin for Claude Code exports its own to every command).
     return os.path.join(os.path.expanduser("~"), ".image-prep")
 
 

@@ -22,12 +22,12 @@ import json
 import os
 import sys
 
-from verify import run_check
-
 try:
     from PIL import Image, ImageChops, ImageCms, ImageFilter, ImageOps, ImageStat
 except ImportError:
     sys.exit("Pillow is not installed. Run setup_check.py (it explains how).")
+
+from verify import run_check  # needs Pillow, so it comes after the check above
 
 Image.MAX_IMAGE_PIXELS = 400_000_000  # big print files are legitimate here
 

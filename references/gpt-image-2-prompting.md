@@ -75,6 +75,7 @@ OpenAI lists `gpt-image-2` as deprecated in the API (notice 2026-11-10, shutdown
 ## Sources (read 2026-12-09)
 
 - Codex image generation: https://learn.chatgpt.com/docs/image-generation
+- Codex pricing (usage limits, Free plan): https://learn.chatgpt.com/codex/pricing
 - Image prompting guide: https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide
 - Image edit API reference: https://developers.openai.com/api/reference/resources/images/methods/edit/
 - Image generation guide: https://developers.openai.com/api/docs/guides/image-generation
