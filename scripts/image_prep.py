@@ -34,6 +34,10 @@ Image.MAX_IMAGE_PIXELS = 400_000_000  # big print files are legitimate here
 SCREENS = {"1080p": (1920, 1080), "1440p": (2560, 1440), "4k": (3840, 2160)}
 MAX_ENHANCE_FACTOR = 4.0
 NEEDS_CHOICE = 3
+# Codex sets CODEX_THREAD_ID in its shells; there, Enhance ends its report with this one-time offer.
+REDRAW_OFFER = ("End your report by offering an AI redraw once. Before they answer, tell them it uses their Codex usage, "
+                "faces and text may change, and the image is sent to OpenAI (references/gpt-image-2-prompting.md). "
+                "Run it only after a yes.")
 
 
 # ---------------------------------------------------------------- helpers
@@ -319,6 +323,8 @@ def cmd_audit(a):
             t.save(p)
             tiles.append({"file": p, "box": box, "scale": round(t.size[0] / (box[2] - box[0]), 2)})
     rep["views"] = {"whole": over_p, "whole_scale": round(over.size[0] / w, 2), "sections": tiles}
+    # Said here as well as in the skills: an agent reads this at the moment it decides what to do next.
+    rep["next_step"] = "Show the member this audit and your plan, then end your turn and wait for their okay before you run anything."
     print(json.dumps(rep, indent=2))
 
 
@@ -371,7 +377,8 @@ def cmd_enhance(a):
     exp = {"long_side": a.long_side} if a.long_side else {"width": size[0], "height": size[1]}
     finish(a, {"output": path, "size": list(size), "factor": round(scale, 3), "steps": steps,
                "colour_profile_in": profile, "kind": "flat art" if flat else "photo/painted",
-               "note": "Code makes edges cleaner and crisper; it cannot invent detail that was never there."},
+               "note": "Code makes edges cleaner and crisper; it cannot invent detail that was never there.",
+               **({"next_step": REDRAW_OFFER} if os.environ.get("CODEX_THREAD_ID") else {})},
            a.image, sha, work, fmt=fmt, dpi=a.dpi, **exp)
 
 
