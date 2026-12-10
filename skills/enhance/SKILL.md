@@ -9,6 +9,8 @@ Plain code makes the image cleaner and crisper but cannot invent detail that was
 
 `PLUGIN` is the folder two levels above this file. Read `PLUGIN/references/run-steps.md` before the first run: it covers setup, the audit, the okay and the report.
 
+**Wait for the okay.** Run the setup check and the audit, then show the audit and the plan and stop, even when the ask already gives every detail. Make no output file and install nothing until the member says okay. Do every step with image-prep's scripts. When a library is missing, ask to install it with `setup_check.py`. Never use other tools or your own code to get around a missing library or a limit a script sets.
+
 ## Choices to settle in the plan
 
 - **Size.** Ask if the member didn't say. Offer: long side 2K (2048 px) or 4K (4096 px), a long side in pixels, or a screen size (1080p 1920x1080, 1440p 2560x1440, 4K 3840x2160; the image keeps its shape and fits inside, turned for portrait images).
@@ -28,5 +30,5 @@ If the size needs more than 4x the script stops (exit 3). Offer 4x, a smaller si
 
 ## AI redraw (after the code result)
 
-- **In Codex:** after showing the code result, offer an AI redraw once, with the notes in `PLUGIN/references/gpt-image-2-prompting.md` (uses Codex usage, faces and text may change, the image goes to OpenAI). On yes, follow that file, keep both versions, show them side by side with face and text crops, and let the member pick.
+- **In Codex:** end the report of the code result by offering an AI redraw once, with the notes in `PLUGIN/references/gpt-image-2-prompting.md` (uses Codex usage, faces and text may change, the image goes to OpenAI). On yes, follow that file, keep both versions, show them side by side with face and text crops, and let the member pick.
 - **In Claude Code:** v1 has no AI redraw. Follow the one-time Codex note in run-steps.md.

@@ -9,6 +9,8 @@ Traces with VTracer. Photos and painted images trace badly, so they go to Print-
 
 `PLUGIN` is the folder two levels above this file. Read `PLUGIN/references/run-steps.md` before the first run: it covers setup, the audit, the okay and the report. Vectorize also needs `setup_check.py --install vectorize` (ask first).
 
+**Wait for the okay.** Run the setup check and the audit, then show the audit and the plan and stop, even when the ask already gives every detail. Make no output file and install nothing until the member says okay. Do every step with image-prep's scripts. When a library is missing, ask to install it with `setup_check.py`. Never use other tools or your own code to get around a missing library or a limit a script sets.
+
 ## Decide from the audit
 
 - `looks_like: flat art`: good candidate. The script snaps the art to its own flat colours and traces clean shapes.
